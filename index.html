@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario Bioquímica - Preguntas trabajos 2025-26</title>
+<style>
+:root{
+  --bg:#f6f7fb;
+  --card:#ffffff;
+  --ink:#172033;
+  --muted:#5d667a;
+  --line:#dfe3ee;
+  --accent:#2563eb;
+  --accent2:#1d4ed8;
+  --good:#dcfce7;
+  --goodLine:#16a34a;
+  --bad:#fee2e2;
+  --badLine:#dc2626;
+  --warn:#fef9c3;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.45}
+header{background:#111827;color:white;padding:28px 18px 24px}
+.wrap{max-width:1050px;margin:0 auto}
+h1{margin:0;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:-.02em}
+.subtitle{margin:.55rem 0 0;color:#cbd5e1;font-size:1rem}
+.panel,.resultBox,.quizCard{background:var(--card);border:1px solid var(--line);box-shadow:0 8px 30px rgba(15,23,42,.06);border-radius:18px}
+.panel{margin:22px auto;padding:20px}
+.controls{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:start}
+.groupTitle{font-weight:750;margin-bottom:8px}
+.sectionList{display:grid;gap:8px;max-height:260px;overflow:auto;padding-right:4px}
+.checkLine{display:flex;gap:8px;align-items:flex-start;color:var(--ink)}
+.checkLine input{margin-top:.25rem}
+.small{font-size:.92rem;color:var(--muted)}
+select,input[type="number"]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:999px;padding:11px 16px;font-weight:750;cursor:pointer;background:var(--accent);color:white;box-shadow:0 3px 10px rgba(37,99,235,.22)}
+button:hover{background:var(--accent2)}
+button.secondary{background:#e5e7eb;color:#111827;box-shadow:none}
+button.secondary:hover{background:#d1d5db}
+button.danger{background:#b91c1c}
+button.danger:hover{background:#991b1b}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.stat{background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:10px 12px;color:#1e3a8a;font-weight:700}
+.resultBox{display:none;margin:18px auto;padding:18px;border-left:8px solid var(--accent)}
+.resultTitle{font-size:1.3rem;font-weight:850;margin-bottom:4px}
+.progress{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:12px}
+.progress > div{height:100%;background:var(--accent);width:0%}
+.quiz{display:grid;gap:16px;margin:0 auto 30px}
+.quizCard{padding:18px}
+.qMeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.badge{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:3px 8px}
+.qText{font-weight:780;font-size:1.05rem;margin:6px 0 12px}
+.options{display:grid;gap:8px}
+.optionLine{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.optionLine input{margin-top:.2rem}
+.optionLine.correctAnswer{background:var(--good);border-color:var(--goodLine)}
+.optionLine.wrongSelected{background:var(--bad);border-color:var(--badLine)}
+.answerNote{display:none;margin-top:12px;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px solid var(--line);font-size:.94rem}
+.quizCard.isCorrect{border-left:8px solid var(--goodLine)}
+.quizCard.isWrong{border-left:8px solid var(--badLine)}
+.quizCard.unanswered{border-left:8px solid #f59e0b}
+.warning{background:var(--warn);border:1px solid #fde047;border-radius:14px;padding:12px 14px;margin-top:12px;color:#713f12}
+.stickyActions{position:sticky;bottom:0;background:rgba(246,247,251,.9);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 0;margin-top:12px}
+.footer{color:var(--muted);font-size:.9rem;margin:20px auto 34px;text-align:center}
+.hidden{display:none !important}
+@media (max-width:640px){.quizCard{padding:14px}.optionLine{padding:10px}.btns button{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Cuestionario de Bioquímica: Preguntas trabajos 2025-26</h1>
+    <p class="subtitle">Preguntas del PDF de trabajos, con las mismas opciones limpias y autocorrección.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel" id="setup">
+    <div class="controls">
+      <div>
+        <div class="groupTitle">Temas</div>
+        <div class="sectionList" id="sectionList"></div>
+        <div class="btns" style="margin-top:10px">
+          <button class="secondary" type="button" id="allSections">Marcar todo</button>
+          <button class="secondary" type="button" id="noSections">Quitar todo</button>
+        </div>
+      </div>
+      <div>
+        <div class="groupTitle">Número de preguntas</div>
+        <select id="countMode">
+          <option value="all">Todas las seleccionadas</option>
+          <option value="20">20 aleatorias</option>
+          <option value="30">30 aleatorias</option>
+          <option value="50">50 aleatorias</option>
+          <option value="75">75 aleatorias</option>
+        </select>
+        <label class="checkLine" style="margin-top:14px">
+          <input id="shuffle" type="checkbox" checked>
+          <span>Mezclar preguntas al empezar. Las opciones se mantienen en el mismo orden que el PDF.</span>
+        </label>
+        <div class="warning"><strong>Nota:</strong> se han eliminado de las opciones las marcas como “correcta”, “incorrecto” y explicaciones que revelaban la respuesta.</div>
+      </div>
+      <div>
+        <div class="groupTitle">Resumen</div>
+        <div class="stats">
+          <div class="stat"><span id="loadedTotal">0</span> preguntas cargadas</div>
+          <div class="stat"><span id="selectedTotal">0</span> seleccionadas</div>
+        </div>
+        <p class="small">Puedes repetir el cuestionario todas las veces que quieras. Al corregir, se marca tu respuesta y la respuesta correcta.</p>
+      </div>
+    </div>
+    <div class="btns">
+      <button type="button" id="startBtn">Empezar cuestionario</button>
+      <button class="secondary" type="button" id="printBtn">Imprimir / guardar en PDF</button>
+    </div>
+  </section>
+
+  <section class="resultBox" id="resultBox">
+    <div class="resultTitle" id="resultTitle"></div>
+    <div id="resultDetails"></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="btns">
+      <button type="button" id="retrySame">Repetir las mismas preguntas</button>
+      <button type="button" id="retryWrong" class="secondary">Repasar solo falladas</button>
+      <button type="button" id="newQuiz" class="secondary">Nuevo cuestionario</button>
+    </div>
+  </section>
+
+  <form id="quiz" class="quiz" autocomplete="off"></form>
+
+  <div class="stickyActions hidden" id="stickyActions">
+    <div class="wrap btns" style="margin-top:0">
+      <button type="button" id="gradeBtn">Corregir</button>
+      <button type="button" class="secondary" id="clearBtn">Borrar respuestas</button>
+    </div>
+  </div>
+
+  <div class="footer">Fuente: EXAMEN SELECCIÓN PREGUNTAS TRABAJOS 2025-26.pdf. Cuestionario generado para estudio personal.</div>
+</main>
+<script>
+const QUESTIONS = [
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 1,
+    "n": 1,
+    "text": "¿Qué otro nombre recibe la adrenalina?",
+    "options": {
+      "1": "Hidrocortisona",
+      "2": "FSH",
+      "3": "Epinefrina",
+      "4": "Estradiol"
+    },
+    "answer": [
+      "3"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 1,
+    "n": 2,
+    "text": "¿Cuál de los siguientes efectos bioquímicos está mediado principalmente por la adrenalina durante la respuesta de lucha o huida?",
+    "options": {
+      "A": "Aumento de la síntesis de proteínas en el músculo esquelético.",
+      "B": "Activación de la glucogenólisis hepática mediante la vía del AMPc.",
+      "C": "Inhibición de la lipólisis en el tejido adiposo.",
+      "D": "Disminución de la frecuencia cardíaca por activación parasimpática."
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 1,
+    "n": 3,
+    "text": "¿Cuál de los siguientes procesos es estimulado directamente por el cortisol a nivel celular cuando actúa normalmente?",
+    "options": {
+      "A": "Activación de receptores beta-adrenérgicos",
+      "B": "Incremento de la gluconeogénesis mediante regulación génica",
+      "C": "Liberación inmediata de calcio intracelular",
+      "D": "Fosforilación rápida de enzimas por PKA"
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 1,
+    "n": 4,
+    "text": "En el contexto de la regulación enzimática, ¿qué efecto tiene una alta concentración de NADPH sobre la G6PD?",
+    "options": {
+      "A": "No ejerce ningún efecto sobre la actividad enzimática.",
+      "B": "Provoca la degradación inmediata de la enzima.",
+      "C": "Actúa como un activador alostérico.",
+      "D": "Ejerce un efecto inhibidor por retroalimentación."
+    },
+    "answer": [
+      "D"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 1,
+    "n": 5,
+    "text": "¿Por qué las personas con deficiencia de G6PD tienen cierta protección frente a la malaria por Plasmodium falciparum?",
+    "options": {
+      "a": "Porque producen más energía en los glóbulos rojos",
+      "b": "Porque sus glóbulos rojos destruyen antes al parásito por estrés oxidativo",
+      "c": "Porque tienen más anticuerpos contra el parásito",
+      "d": "Porque el parásito no puede entrar en los glóbulos rojos"
+    },
+    "answer": [
+      "b"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 1,
+    "n": 6,
+    "text": "¿Cuál es el principal efecto bioquímico del déficit de G6PD en el eritrocito?",
+    "options": {
+      "A": "Aumento de la síntesis de ATP",
+      "B": "Disminución de la producción de NADPH",
+      "C": "Aumento de la glucólisis",
+      "D": "Disminución de la hemoglobina"
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 1,
+    "n": 7,
+    "text": "¿Cuál es la principal consecuencia del déficit de glucosa-6-fosfato deshidrogenasa (G6PD) en eritrocitos durante el ejercicio físico intenso?",
+    "options": {
+      "A": "Disminución de la producción de ATP mitocondrial.",
+      "B": "Incapacidad para regenerar glutatión reducido por falta de NADPH.",
+      "C": "Aumento de la síntesis de proteínas antioxidantes.",
+      "D": "Activación excesiva de la glucólisis."
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 1,
+    "n": 8,
+    "text": "¿Qué enzima está implicada en el mantenimiento del glutatión en estado reducido?",
+    "options": {
+      "a": "Hexoquinasa",
+      "b": "Glucosa 6-fosfato",
+      "c": "Lipasa",
+      "d": "Glucosa 6-fosfato deshidrogenasa"
+    },
+    "answer": [
+      "d"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 2,
+    "n": 9,
+    "text": "¿Cuál es la principal consecuencia bioquímica del déficit de G6PD ante un episodio de estrés oxidativo?",
+    "options": {
+      "a": "Acumulación excesiva de glucosa-6-fosfato en el eritrocito.",
+      "b": "Incapacidad de regenerar NADPH, lo que agota el glutatión reducido y expone la membrana eritrocitaria a la oxidación.",
+      "c": "Sobreproducción de ribosa-5-fosfato que inhibe la glucólisis.",
+      "d": "Aumento de la actividad de la glutatión reductasa que lleva a un exceso de GSH."
+    },
+    "answer": [
+      "b"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 2,
+    "n": 10,
+    "text": "En la dieta cetogénica, ¿qué moléculas produce el hígado a partir de la grasa para servir como fuente de energía alternativa?",
+    "options": {
+      "a": "Glucógeno",
+      "b": "Aminoácidos esenciales",
+      "c": "Cuerpos cetónicos",
+      "d": "Lactato"
+    },
+    "answer": [
+      "c"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 2,
+    "n": 11,
+    "text": "¿Cuál es el principal cambio metabólico que ocurre en la dieta cetogénica?",
+    "options": {
+      "a": "Aumento de la glucosa como fuente principal de energía.",
+      "b": "Uso de proteínas como única fuente energética",
+      "c": "Uso de cuerpos cetónicos derivados de grasas como fuente principal de energía.",
+      "d": "Disminución de la producción de ATP en la célula."
+    },
+    "answer": [
+      "c"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 2,
+    "n": 12,
+    "text": "El colágeno hidrolizado se recomienda en caso de:",
+    "options": {
+      "A": "Deportistas de alto impacto",
+      "B": "Mujeres menopáusicas",
+      "C": "Personas con insuficiencia renal",
+      "D": "Personas de más de 35 años"
+    },
+    "answer": [
+      "A",
+      "B",
+      "D"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 2,
+    "n": 13,
+    "text": "¿Cuál es el destino metabólico principal de la prolina derivada del colágeno?",
+    "options": {
+      "A": "Formación directa de colágeno dérmico",
+      "B": "Conversión en glucosa exclusivamente",
+      "C": "Entrada en el ciclo de Krebs como alfa-cetoglutarato",
+      "D": "Eliminación sin metabolismo"
+    },
+    "answer": [
+      "C"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 2,
+    "n": 14,
+    "text": "¿Qué papel tiene el lactato en el metabolismo energético?",
+    "options": {
+      "A": "Es únicamente un producto de desecho sin utilidad para el organismo.",
+      "B": "Es una molécula que puede reutilizarse como fuente de energía.",
+      "C": "Solo se produce cuando el músculo deja de funcionar.",
+      "D": "Bloquea la producción de ATP en las células."
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 2,
+    "n": 15,
+    "text": "¿Cuál es la dosis diaria recomendada de creatina?",
+    "options": {
+      "A": "1-2 g/día",
+      "B": "3-5 g/día",
+      "C": "10-15 g/día",
+      "D": "20 g/día"
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 2,
+    "n": 16,
+    "text": "¿Cuál es la función principal del sistema creatina-fosfocreatina?",
+    "options": {
+      "a": "Producción de glucosa",
+      "b": "Almacenamiento de lípidos",
+      "c": "Regeneración rápida de ATP",
+      "d": "Síntesis de proteínas"
+    },
+    "answer": [
+      "c"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 2,
+    "n": 17,
+    "text": "¿Cuál es la función principal de la formación de lactato a partir de piruvato en condiciones de alta demanda energética o hipoxia?",
+    "options": {
+      "a": "Producir directamente ATP en la reacción",
+      "b": "Eliminar el piruvato como producto de desecho",
+      "c": "Regenerar NAD+ para permitir la continuidad de la glucólisis",
+      "d": "Activar el ciclo de Krebs en ausencia de oxígeno"
+    },
+    "answer": [
+      "c"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 2,
+    "n": 18,
+    "text": "¿Cuál es la causa principal de la fatiga muscular durante el ejercicio?",
+    "options": {
+      "a": "El exceso de lactato, que es un desecho tóxico para el músculo.",
+      "b": "La falta de azúcar en la sangre durante el esfuerzo.",
+      "c": "La acumulación de protones (H+) que impide que el músculo trabaje bien.",
+      "d": "La transformación del lactato en grasa corporal."
+    },
+    "answer": [
+      "c"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 3,
+    "n": 19,
+    "text": "¿Cuál de las siguientes afirmaciones describe mejor el papel del lactato en el metabolismo energético actual, desafiando la visión clásica de que es un simple producto de desecho?",
+    "options": {
+      "A": "El lactato se produce únicamente en condiciones de hipoxia total y no puede ser reutilizado por ningún tejido hasta que llega al hígado.",
+      "B": "El lactato actúa como un combustible metabólico importante que puede ser oxidado directamente por las mitocondrias de tejidos como el corazón y el músculo esquelético de tipo I.",
+      "C": "El aumento de lactato en sangre es la causa directa del daño estructural en las fibras musculares conocido como DOMS (agujetas).",
+      "D": "La conversión de piruvato a lactato es una vía sin salida metabólica que sirve exclusivamente para regenerar ATP de forma anaeróbica."
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 3,
+    "n": 20,
+    "text": "¿Cuál es el principal mecanismo de acción de la semaglutida?",
+    "options": {
+      "A": "Bloqueo de la insulina",
+      "B": "Estimulación del receptor GLP-1",
+      "C": "Aumento directo de glucosa en sangre",
+      "D": "Inhibición del sistema nervioso"
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 3,
+    "n": 21,
+    "text": "¿Cuál es el principal mecanismo de acción del Ozempic (semaglutida) en el tratamiento de la diabetes tipo 2? A parte de reducir el glucagón.",
+    "options": {
+      "A": "Inhibe directamente la absorción de glucosa en el intestino",
+      "B": "Estimula la liberación de insulina de forma dependiente de la glucosa",
+      "C": "Aumenta la producción de glucosa en el hígado",
+      "D": "Destruye las células alfa del páncreas"
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 3,
+    "n": 22,
+    "text": "¿Cuál de las siguientes afirmaciones sobre la comparación entre Ozempic (semaglutida) y Mounjaro (tirzepatida) es correcta?",
+    "options": {
+      "A": "Ozempic y Mounjaro tienen exactamente el mismo mecanismo de acción, ya que ambos son agonistas únicamente del receptor GLP-1.",
+      "B": "Mounjaro es un agonista dual (GIP/GLP-1), por lo que en el ensayo SURMOUNT-5 demostró una mayor pérdida de peso promedio que Ozempic (20,2 % frente a 13,7 % a las 72 semanas).",
+      "C": "Ozempic produce una pérdida de peso significativamente mayor que Mounjaro, aunque con más efectos secundarios graves.",
+      "D": "No existen estudios clínicos que comparen directamente la eficacia de Ozempic y Mounjaro en pacientes con obesidad."
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 3,
+    "n": 23,
+    "text": "La vía de las pentosas fosfato se ve afectada por déficit de tiamina porque disminuye:",
+    "options": {
+      "A": "ATP",
+      "B": "NADH",
+      "C": "NADPH",
+      "D": "FADH2"
+    },
+    "answer": [
+      "C"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 3,
+    "n": 24,
+    "text": "¿Cuál es la causa bioquímica principal del síndrome de Wernicke-Korsakoff producido por un alcoholismo crónico?",
+    "options": {
+      "A": "Acumulación de NADPH que inhibe la vía de las pentosas fosfato y reduce la síntesis de ATP.",
+      "B": "Déficit de tiamina (vitamina B1) que inactiva enzimas clave del metabolismo de la glucosa como la piruvato deshidrogenasa y la transcetolasa.",
+      "C": "Activación excesiva del ciclo de Krebs por aumento de NADH, generando estrés oxidativo neuronal.",
+      "D": "Incremento de la gluconeogénesis hepática que agota las reservas de glucosa cerebral."
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 4,
+    "n": 25,
+    "text": "En un paciente con alcoholismo crónico y encefalopatía de Wernicke, ¿cuál de los siguientes mecanismos explica mejor el daño neurológico observado?",
+    "options": {
+      "a": "Aumento del NAD+ que estimula el ciclo de Krebs y produce exceso de ATP neuronal",
+      "b": "Déficit de tiamina que inactiva el complejo piruvato deshidrogenasa, desviando el piruvato hacia lactato",
+      "c": "Disminución del NADH que favorece la oxidación del etanol en la mitocondria",
+      "d": "Activación del citocromo P450 que incrementa la síntesis de glucosa en el hígado"
+    },
+    "answer": [
+      "b"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 4,
+    "n": 26,
+    "text": "¿Cómo se define el \"Efecto Warburg\" o glucólisis aeróbica en las células cancerosas?",
+    "options": {
+      "A": "Es la detención total de la glucólisis para depender exclusivamente de la oxidación de ácidos grasos.",
+      "B": "Es una elevada captación de glucosa y producción masiva de lactato que ocurre incluso en presencia de oxígeno.",
+      "C": "Es el proceso por el cual las células tumorales producen 36 ATP por cada molécula de glucosa consumida.",
+      "D": "Es la inhibición de los transportadores GLUT para acidificar el interior de la célula tumoral."
+    },
+    "answer": [
+      "B"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 4,
+    "n": 27,
+    "text": "¿Cuál de las siguientes características define mejor el efecto Warburg en las células cancerosas?",
+    "options": {
+      "A": "Oxidan completamente el piruvato en la mitocondria para maximizar la producción de ATP.",
+      "B": "Utilizan principalmente la fosforilación oxidativa incluso en ausencia de oxígeno.",
+      "C": "Convierten el piruvato en lactato incluso en presencia de oxígeno.",
+      "D": "Reducen la captación de glucosa para evitar el exceso de metabolitos."
+    },
+    "answer": [
+      "C"
+    ]
+  },
+  {
+    "section": "Preguntas grupos de trabajo",
+    "page": 4,
+    "n": 28,
+    "text": "¿Qué tipo de consecuencias metabólicas se producirían si se inhibiera la hexoquinasa II en una célula tumoral?",
+    "options": {
+      "A": "Aumento de la glucosa intracelular fosforilada",
+      "B": "Activación de la vía de las pentosas fosfato como compensación",
+      "C": "Disminución del flujo glucolítico y de la síntesis de biomoléculas",
+      "D": "Incremento de la producción de lactato"
+    },
+    "answer": [
+      "C"
+    ]
+  }
+];
+
+let activeQuestions = [];
+let lastWrong = [];
+
+const sectionList = document.getElementById('sectionList');
+const loadedTotal = document.getElementById('loadedTotal');
+const selectedTotal = document.getElementById('selectedTotal');
+const quizForm = document.getElementById('quiz');
+const resultBox = document.getElementById('resultBox');
+const stickyActions = document.getElementById('stickyActions');
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+}
+function answerArray(q){ return Array.isArray(q.answer) ? q.answer : [q.answer]; }
+function labelFor(q, letter){ return `${letter}. ${q.options[letter] || ''}`; }
+function uniqueSections(){ return [...new Set(QUESTIONS.map(q => q.section))]; }
+function shuffleArray(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function renderSections(){
+  const sections = uniqueSections();
+  sectionList.innerHTML = sections.map(sec => {
+    const count = QUESTIONS.filter(q => q.section === sec).length;
+    return `<label class="checkLine"><input type="checkbox" class="secCheck" value="${escapeHTML(sec)}" checked><span>${escapeHTML(sec)} <span class="small">(${count})</span></span></label>`;
+  }).join('');
+  document.querySelectorAll('.secCheck').forEach(cb => cb.addEventListener('change', updateSelectedTotal));
+  loadedTotal.textContent = QUESTIONS.length;
+  updateSelectedTotal();
+}
+function getSelectedSections(){ return [...document.querySelectorAll('.secCheck:checked')].map(cb => cb.value); }
+function getFilteredQuestions(){
+  const selected = getSelectedSections();
+  return QUESTIONS.filter(q => selected.includes(q.section));
+}
+function updateSelectedTotal(){ selectedTotal.textContent = getFilteredQuestions().length; }
+function startQuiz(customQuestions=null){
+  let pool = customQuestions ? [...customQuestions] : getFilteredQuestions();
+  if(pool.length === 0){ alert('Marca al menos un tema.'); return; }
+  const shouldShuffle = document.getElementById('shuffle').checked;
+  const countMode = document.getElementById('countMode').value;
+  if(shouldShuffle) pool = shuffleArray(pool);
+  if(!customQuestions && countMode !== 'all') pool = pool.slice(0, Math.min(Number(countMode), pool.length));
+  activeQuestions = pool;
+  lastWrong = [];
+  resultBox.style.display = 'none';
+  document.getElementById('retryWrong').classList.add('hidden');
+  renderQuiz();
+  stickyActions.classList.remove('hidden');
+  window.scrollTo({top: quizForm.offsetTop - 10, behavior: 'smooth'});
+}
+function renderQuiz(){
+  quizForm.innerHTML = activeQuestions.map((q, idx) => {
+    const opts = Object.entries(q.options).map(([letter, text]) => `
+      <label class="optionLine" data-letter="${letter}">
+        <input type="radio" name="q${idx}" value="${letter}">
+        <span><strong>${letter}.</strong> ${escapeHTML(text)}</span>
+      </label>`).join('');
+    return `<article class="quizCard" id="card${idx}">
+      <div class="qMeta"><span class="badge">${escapeHTML(q.section)}</span><span class="badge">pág. ${q.page}</span><span class="badge">pregunta ${q.n}</span></div>
+      <div class="qText">${idx+1}. ${escapeHTML(q.text)}</div>
+      <div class="options">${opts}</div>
+      <div class="answerNote" id="note${idx}"></div>
+    </article>`;
+  }).join('');
+}
+function gradeQuiz(){
+  if(activeQuestions.length === 0) return;
+  let correct = 0;
+  let answered = 0;
+  lastWrong = [];
+  activeQuestions.forEach((q, idx) => {
+    const card = document.getElementById(`card${idx}`);
+    const selected = quizForm.querySelector(`input[name="q${idx}"]:checked`);
+    const valid = answerArray(q);
+    const isAnswered = !!selected;
+    const isCorrect = isAnswered && valid.includes(selected.value);
+    if(isAnswered) answered++;
+    if(isCorrect) correct++;
+    if(!isCorrect) lastWrong.push(q);
+    card.classList.remove('isCorrect','isWrong','unanswered');
+    card.classList.add(isCorrect ? 'isCorrect' : (isAnswered ? 'isWrong' : 'unanswered'));
+    card.querySelectorAll('.optionLine').forEach(line => {
+      const letter = line.dataset.letter;
+      line.classList.remove('correctAnswer','wrongSelected');
+      if(valid.includes(letter)) line.classList.add('correctAnswer');
+      if(isAnswered && selected.value === letter && !valid.includes(letter)) line.classList.add('wrongSelected');
+    });
+    const correctLabels = valid.map(letter => `<strong>${escapeHTML(labelFor(q, letter))}</strong>`).join(' / ');
+    const userLabel = isAnswered ? escapeHTML(labelFor(q, selected.value)) : 'Sin responder';
+    const note = document.getElementById(`note${idx}`);
+    note.innerHTML = `Tu respuesta: ${userLabel}<br>Correcta: ${correctLabels}`;
+    note.style.display = 'block';
+  });
+  const pct = Math.round((correct / activeQuestions.length) * 100);
+  document.getElementById('resultTitle').textContent = `Resultado: ${correct}/${activeQuestions.length} (${pct}%)`;
+  document.getElementById('resultDetails').textContent = `Respondidas: ${answered}/${activeQuestions.length}. Falladas o sin responder: ${activeQuestions.length - correct}.`;
+  document.getElementById('progressBar').style.width = `${pct}%`;
+  resultBox.style.display = 'block';
+  document.getElementById('retryWrong').classList.toggle('hidden', lastWrong.length === 0 || lastWrong.length === activeQuestions.length && activeQuestions.length === 0);
+  window.scrollTo({top: resultBox.offsetTop - 10, behavior: 'smooth'});
+}
+function clearAnswers(){
+  quizForm.querySelectorAll('input[type="radio"]').forEach(i => i.checked = false);
+  quizForm.querySelectorAll('.quizCard').forEach(c => c.classList.remove('isCorrect','isWrong','unanswered'));
+  quizForm.querySelectorAll('.optionLine').forEach(o => o.classList.remove('correctAnswer','wrongSelected'));
+  quizForm.querySelectorAll('.answerNote').forEach(n => { n.style.display = 'none'; n.innerHTML = ''; });
+  resultBox.style.display = 'none';
+}
+
+document.getElementById('startBtn').addEventListener('click', () => startQuiz());
+document.getElementById('gradeBtn').addEventListener('click', gradeQuiz);
+document.getElementById('clearBtn').addEventListener('click', clearAnswers);
+document.getElementById('retrySame').addEventListener('click', () => { clearAnswers(); window.scrollTo({top: quizForm.offsetTop - 10, behavior:'smooth'}); });
+document.getElementById('newQuiz').addEventListener('click', () => { resultBox.style.display='none'; startQuiz(); });
+document.getElementById('retryWrong').addEventListener('click', () => { if(lastWrong.length) startQuiz(lastWrong); });
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+document.getElementById('allSections').addEventListener('click', () => { document.querySelectorAll('.secCheck').forEach(cb => cb.checked = true); updateSelectedTotal(); });
+document.getElementById('noSections').addEventListener('click', () => { document.querySelectorAll('.secCheck').forEach(cb => cb.checked = false); updateSelectedTotal(); });
+
+renderSections();
+</script>
+</body>
+</html>
